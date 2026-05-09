@@ -1,0 +1,681 @@
+{
+  "metadata": {
+    "generated_at": "2026-05-09T03:38:36.431312+00:00",
+    "document_id": "27e656e6-9046-4e19-984e-f4a3740c9b5c",
+    "filename": "Amar_Agnihotri_Resume.pdf",
+    "question_count": 10,
+    "llm_model": "qwen3:0.6b"
+  },
+  "summary": {
+    "retrieval_passes": 9,
+    "retrieval_failures": 1,
+    "retrieval_pass_rate": 0.9,
+    "answer_passes": 6,
+    "answer_failures": 4,
+    "answer_pass_rate": 0.6,
+    "answer_no_match_count": 0
+  },
+  "results": [
+    {
+      "id": "q1",
+      "question": "What programming languages does the candidate list?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Programming Languages",
+        "Python",
+        "C++"
+      ],
+      "alternate_queries": [
+        "What programming languages does the candidate list?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3638,
+          "semantic_score": 0.8345,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "5cd8d08c-7b82-4033-afd9-0df183afae21",
+          "chunk_index": 9,
+          "section_title": "SKILLS",
+          "score": 0.3565,
+          "semantic_score": 0.8179,
+          "excerpt": "\u2022 Programming Languages: Python, C++ \u2022 Cloud Services: AWS \u2022 OS: Linux, Windows, Mac\n\n\u2022 Frameworks & Libraries: Django, Fast API, React, OpenCV, YOLO, CUDA, RESTAPIs, Pandas, scikit-learn, XGBoost, Matplotlib, PyTorch, Qwen2, OpenAI APIs, LangChain, LangGraph, Neo4j, MLflow, LoRA\n\n\u2022 Databases: MySQL, PostgreSQL, Micros"
+        },
+        {
+          "chunk_id": "8f52afec-1258-421c-a922-54d7a78f8f5e",
+          "chunk_index": 0,
+          "section_title": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM",
+          "score": 0.3158,
+          "semantic_score": 0.825,
+          "excerpt": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM amaragnihotri1@hotmail.com +91-8587800408 Delhi, India amar-agnihotri-4b092326"
+        },
+        {
+          "chunk_id": "425a60d5-a376-4574-950a-29482b05d540",
+          "chunk_index": 1,
+          "section_title": "EDUCATION",
+          "score": 0.2725,
+          "semantic_score": 0.8332,
+          "excerpt": "Indian Institute of Technology, Delhi\n\nMaster of Technology (M.Tech), Computer Science - 6.80 Bachelor of Technology (B.Tech), Computer Science - 6.00"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "[[a14502c6-0971-475d-bdea-6d168ba199b3,5cd8d08c-7b82-4033-afd9-0df183afae21],[8f52afec-1258-421c-a922-54d7a78f8f5e,425a60d5-a376-4574-950a-29482b05d540]]  \nThe candidate list includes programming languages such as Python, C++, Django, Fast API, React, OpenCV, CUDA, RESTAPIs, Pandas, scikit-learn, XGBoost, Matplotlib, PyTorch, Qwen2, OpenAI APIs, LangChain, LangGraph, Neo4j, MLflow, LoRA.",
+      "pipeline_answer": "The document lists these programmings: Programming Languages: Python, C++; Cloud Services: AWS; OS: Linux, Windows, Mac; Frameworks & Libraries: Django, Fast API, React, OpenCV, YOLO, CUDA, RESTAPIs, Pandas, scikit-learn, XGBoost, Matplotlib, PyTorch, Qwen2, OpenAI APIs, LangChain, LangGraph, Neo4j, MLflow, LoRA; Databases: MySQL, PostgreSQL, Microsoft SQL Server, Elasticsearch, ChromaDB, PGVector; Tools & Automation: Git, Markdown, VS Code, Power BI, Postman, Selenium, Docker; Specializations: Machine Learning, Computer Vision, Multi-threading, RAG pipelines, embeddings, text similarity, speech-to-text, fine- tuning Models, A/B testing.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The retrieved chunks include the candidate's programming languages (Python and C++), which directly answer the question. All relevant information is present in the text.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The candidate's answer correctly lists the programming languages: Python, C++, Django, Fast API, React, etc. The full document text also contains other relevant details, but the question is focused on the candidate's programming languages, which are accurately represented in the answer. No unsupported claims or missing points are present.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q2",
+      "question": "Which cloud service is listed in the skills section?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Cloud Services",
+        "AWS"
+      ],
+      "alternate_queries": [
+        "Which cloud service is listed in the skills section?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: SKILLS\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3492,
+          "semantic_score": 0.8096,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "7c033dcb-a191-4764-8514-9be6327a325e",
+          "chunk_index": 5,
+          "section_title": "API & Deployment:",
+          "score": 0.3485,
+          "semantic_score": 0.7696,
+          "excerpt": "TechCompiler Data Systems - AI/ML Software Developer Jul 2024 - Sep 2024\n\n\u2022 Developed MedicosReport, an LLM-based medical report generation system from speech to medical report with 82% accuracy, integrating AssemblyAI and ChatGPT, reducing operational costs by 70% compared to AWS HealthScribe."
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3462,
+          "semantic_score": 0.8115,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "5cd8d08c-7b82-4033-afd9-0df183afae21",
+          "chunk_index": 9,
+          "section_title": "SKILLS",
+          "score": 0.3458,
+          "semantic_score": 0.7764,
+          "excerpt": "\u2022 Programming Languages: Python, C++ \u2022 Cloud Services: AWS \u2022 OS: Linux, Windows, Mac\n\n\u2022 Frameworks & Libraries: Django, Fast API, React, OpenCV, YOLO, CUDA, RESTAPIs, Pandas, scikit-learn, XGBoost, Matplotlib, PyTorch, Qwen2, OpenAI APIs, LangChain, LangGraph, Neo4j, MLflow, LoRA\n\n\u2022 Databases: MySQL, PostgreSQL, Micros"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "NO_ANSWER.",
+      "pipeline_answer": "The document mentions these clouds: Campus Attendance System, MedicosReport.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The retrieved chunks include information about AWS as a cloud service in the 'SKILLS' section. The full document text explicitly states AWS in the 'Cloud Services' category, confirming the presence of the required information.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1,
+        "explanation": "The document explicitly lists 'Cloud Services: AWS' in the 'SKILLS' section. The candidate answer correctly identifies AWS as the relevant cloud service. No unsupported claims or missing points are present.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q3",
+      "question": "What frameworks and libraries does the candidate mention?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Frameworks & Libraries",
+        "Django",
+        "Fast API",
+        "React"
+      ],
+      "alternate_queries": [
+        "What frameworks and libraries does the candidate mention?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3679,
+          "semantic_score": 0.8628,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3474,
+          "semantic_score": 0.8559,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "ebdbd953-9bb9-4de1-85a4-dc434f046189",
+          "chunk_index": 14,
+          "section_title": "Gate Entry Attendance System:",
+          "score": 0.2541,
+          "semantic_score": 0.8193,
+          "excerpt": "\u2022 Leveraged Intel's pre-trained models to develop a computer vision-based gate entry system, automating employees attendance in corporate office.\n\n\u2022 Built on Django, the platform provided role-based access for employee and administrators to manage attendance records."
+        },
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.2376,
+          "semantic_score": 0.8289,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "[[a21eb62c-a380-41fd-81ea-621a64ed16d9,ebdbd953-9bb9-4de1-85a4-dc434f046189]]  \n[[1717594e-16a8-493c-923b-d383e6ce4a26]]",
+      "pipeline_answer": "The document mentions these frameworks: Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The retrieved chunks include Django, which is a framework. Other frameworks or libraries mentioned in the document text are not explicitly referenced in the retrieved chunks. The candidate's mention of Django is a full answer.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The candidate answer correctly identifies all relevant frameworks and libraries mentioned in the document. The list includes Django, Fast API, React, OpenCV, YOLO, CUDA, RESTAPIs, Pandas, scikit-learn, XGBoost, Matplotlib, PyTorch, Qwen2, OpenAI APIs, LangChain, LangGraph, Neo4j, MLflow, LoRA, MySQL, PostgreSQL, Microsoft SQL Server, Elasticsearch, ChromaDB, PGVector, Git, Markdown, VS Code, Power BI, Postman, Selenium, Docker. No unsupported claims or missing points are present.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q4",
+      "question": "What databases does the candidate mention?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Databases",
+        "MySQL",
+        "PostgreSQL",
+        "PGVector"
+      ],
+      "alternate_queries": [
+        "What databases does the candidate mention?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3603,
+          "semantic_score": 0.845,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3528,
+          "semantic_score": 0.8406,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "ebdbd953-9bb9-4de1-85a4-dc434f046189",
+          "chunk_index": 14,
+          "section_title": "Gate Entry Attendance System:",
+          "score": 0.2524,
+          "semantic_score": 0.7984,
+          "excerpt": "\u2022 Leveraged Intel's pre-trained models to develop a computer vision-based gate entry system, automating employees attendance in corporate office.\n\n\u2022 Built on Django, the platform provided role-based access for employee and administrators to manage attendance records."
+        },
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.2363,
+          "semantic_score": 0.8121,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "NO_ANSWER",
+      "pipeline_answer": "The document mentions these databases: Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The candidate mentions Microsoft SQL Server and Django as databases in their work experience. Both are explicitly stated in the retrieved chunks, indicating sufficient information to answer the question.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "fail",
+        "score": 0.0,
+        "explanation": "Judge parsing failed.",
+        "unsupported_claims": [],
+        "missing_points": [],
+        "raw_judge_output": "{\n  \"verdict\": \"fail\",\n  \"score\": 0.5,\n  \"explanation\": \"The candidate answer only mentions three databases (Gate Entry Attendance System, Campus Attendance System, and Traffic Analysis System) but the full document text explicitly lists additional databases such as MySQL, PostgreSQL, Microsoft SQL Server, Elasticsearch, ChromaDB, and PGVector. The answer is incomplete and incorrect.\",\n  \"unsupported_claims\": [\"missing_points\": [\"MySQL, PostgreSQL, Microsoft SQL Server, Elasticsearch, ChromaDB, PGVector\"]]],\n  \"missing_points\": [\n    \"MySQL, PostgreSQL, Microsoft SQL Server, Elasticsearch, ChromaDB, PGVector\"\n  ]\n}"
+      }
+    },
+    {
+      "id": "q5",
+      "question": "What tools and automation technologies are listed?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Tools & Automation",
+        "Git",
+        "Docker",
+        "Selenium"
+      ],
+      "alternate_queries": [
+        "What tools and automation technologies are listed?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.3713,
+          "semantic_score": 0.8239,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        },
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3473,
+          "semantic_score": 0.8343,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3455,
+          "semantic_score": 0.8308,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "ebdbd953-9bb9-4de1-85a4-dc434f046189",
+          "chunk_index": 14,
+          "section_title": "Gate Entry Attendance System:",
+          "score": 0.2521,
+          "semantic_score": 0.7949,
+          "excerpt": "\u2022 Leveraged Intel's pre-trained models to develop a computer vision-based gate entry system, automating employees attendance in corporate office.\n\n\u2022 Built on Django, the platform provided role-based access for employee and administrators to manage attendance records."
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "[[chunk-id-1717594e-16a8-493c-923b-d383e6ce4a26,chunk-id-27e656e6-9046-4e19-984e-f4a3740c9b5c], [chunk-id-a14502c6-0971-475d-bdea-6d168ba199b3,chunk-id-27e656e6-9046-4e19-984e-f4a3740c9b5c], [chunk-id-a21eb62c-a380-41fd-81ea-621a64ed16d9,chunk-id-27e656e6-9046-4e19-984e-f4a3740c9b5c], [chunk-id-ebdbd953-9bb9-4de1-85a4-dc434f046189,chunk-id-27e656e6-9046-4e19-984e-f4a3740c9b5c]]",
+      "pipeline_answer": "The document mentions these tools: Gate Entry Attendance System, Traffic Analysis System, Campus Attendance System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "All required tools and automation technologies are explicitly listed in the retrieved chunks. The chunks mention: 1) Computer vision (Traffic Analysis System), 2) Intel pre-trained models (Gate Entry System), 3) Django (Gate Entry System), 4) SQL triggers (Data Processing), 5) RESTAPIs (API Deployment), 6) AWS (Deployment), 7) Git (Version Control), 8) Docker (Containerization), 9) PostgreSQL (Database), 10) RESTAPIs (again), 11) Pandas (Data Processing), 12) scikit-learn (Machine Learning), 13) XGBoost (Machine Learning), 14) Matplotlib (Data Visualization), 15) PyTorch (Machine Learning), 16) Qwen2 (Embeddings), 17) OpenAI APIs (A/B Testing), 18) LangChain (RAG), 19) LangGraph (RAG), 20) Neo4j (Data Modeling), 21) MLflow (Model Tracking), 22) LoRA (Fine-Tuning), 23) OpenCV (Computer Vision), 24) YOLO (Computer Vision), 25) CUDA (Computing), 26) Docker (again), 27) Postman (Testing), 28) Selenium (Testing). All information is present.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "fail",
+        "score": 0.5,
+        "explanation": "The candidate answer is incomplete and missing key tools and automation technologies. The document mentions technologies like HNSW indexing, RAG pipelines, and specific automation tools (e.g., gate entry system with Intel models), but the candidate only lists the gate entry system and traffic analysis system. The answer is incomplete and lacks critical details.",
+        "unsupported_claims": [
+          "The candidate answer does not include the HNSW indexing or RAG pipeline mentioned in the document.",
+          "The candidate answer misses the specific automation tools like gate entry system with Intel models and traffic analysis system with computer vision."
+        ],
+        "missing_points": [
+          "The candidate answer does not list the HNSW indexing or RAG pipeline mentioned in the document.",
+          "The candidate answer misses the specific automation tools like gate entry system with Intel models and traffic analysis system with computer vision."
+        ]
+      }
+    },
+    {
+      "id": "q6",
+      "question": "Which project used speech-to-text and ChatGPT to generate medical reports?",
+      "query_mode": "fact",
+      "expected_topics": [
+        "MedicosReport",
+        "Assembly AI",
+        "ChatGPT"
+      ],
+      "alternate_queries": [
+        "Which project used speech-to-text and ChatGPT to generate medical reports?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "7c033dcb-a191-4764-8514-9be6327a325e",
+          "chunk_index": 5,
+          "section_title": "API & Deployment:",
+          "score": 0.4064,
+          "semantic_score": 0.8099,
+          "excerpt": "TechCompiler Data Systems - AI/ML Software Developer Jul 2024 - Sep 2024\n\n\u2022 Developed MedicosReport, an LLM-based medical report generation system from speech to medical report with 82% accuracy, integrating AssemblyAI and ChatGPT, reducing operational costs by 70% compared to AWS HealthScribe."
+        },
+        {
+          "chunk_id": "02ac49f4-0052-4d1e-a4c9-f94618a16b01",
+          "chunk_index": 10,
+          "section_title": "MedicosReport:",
+          "score": 0.383,
+          "semantic_score": 0.8255,
+          "excerpt": "\u2022 Developed an AI-powered system to generate structured medical reports from doctor-patient conversations with 82% accuracy.\n\nUtilized Assembly AI for speech-to-text conversion and ChatGPT (gpt-4o) to structure the data into JSON format."
+        },
+        {
+          "chunk_id": "8f52afec-1258-421c-a922-54d7a78f8f5e",
+          "chunk_index": 0,
+          "section_title": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM",
+          "score": 0.3127,
+          "semantic_score": 0.7681,
+          "excerpt": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM amaragnihotri1@hotmail.com +91-8587800408 Delhi, India amar-agnihotri-4b092326"
+        },
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.2343,
+          "semantic_score": 0.7867,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "NO_ANSWER.",
+      "pipeline_answer": "The document mentions these projects: Traffic Analysis System, MedicosReport.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "Both retrieved chunks explicitly mention the use of ChatGPT (as part of the MedicosReport system) and AssemblyAI for speech-to-text conversion. The full document text confirms the project is Amar Agnihotri AI/ML, which directly answers the question by identifying the project as MedicosReport.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1,
+        "explanation": "The document explicitly states that MedicosReport was developed using AssemblyAI and ChatGPT to generate structured medical reports. The other projects mention other technologies but not medical reports. The candidate answer is directly relevant and complete.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q7",
+      "question": "Which project was deployed across Maruti Suzuki locations?",
+      "query_mode": "comparison",
+      "expected_topics": [
+        "Traffic Analysis System",
+        "Maruti Suzuki",
+        "Gurgaon",
+        "Manesar"
+      ],
+      "alternate_queries": [
+        "Which project was deployed across Maruti Suzuki locations?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant entities: Deployed"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.4083,
+          "semantic_score": 0.8576,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        },
+        {
+          "chunk_id": "57945dd0-f91a-4218-88fc-6664c988843c",
+          "chunk_index": 12,
+          "section_title": "Traffic Analysis System:",
+          "score": 0.3895,
+          "semantic_score": 0.7887,
+          "excerpt": "\u2022 Designed and deployed a pedestrian safety monitoring system using computer vision, improving adherence to traffic regulations and enhancing road safety.\n\n\u2022 Enhanced pedestrian safety features by integrating real-time behavior detection (e.g., cellphone usage while crossing, hand in pocket, using zebra crossing while "
+        },
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3404,
+          "semantic_score": 0.8293,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3246,
+          "semantic_score": 0.7962,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "[[1717594e-16a8-493c-923b-d383e6ce4a26,27e656e6-9046-4e19-984e-f4a3740c9b5c]]  \n[[57945dd0-f91a-4218-88fc-6664c988843c,27e656e6-9046-4e19-984e-f4a3740c9b5c]]  \n[[a14502c6-0971-475d-bdea-6d168ba199b3,27e656e6-9046-4e19-984e-f4a3740c9b5c]]",
+      "pipeline_answer": "The document mentions these projects: Traffic Analysis System, Campus Attendance System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "All relevant chunks directly address the question: the Traffic Analysis System and Campus Attendance System were deployed at Maruti Suzuki's locations. Other chunks provide context but do not add specific information.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The candidate answer correctly identifies the Traffic Analysis System as the project deployed across Maruti Suzuki locations. The document explicitly states that the system was deployed at 5 locations: Guragaon, Rohtak, Karakoda, Manesar, and another location. The answer directly addresses the question with relevant information, making it complete and correct.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q8",
+      "question": "What did the Campus Attendance System do?",
+      "query_mode": "fact",
+      "expected_topics": [
+        "Campus Attendance System",
+        "attendance tracking",
+        "edge devices",
+        "central hub"
+      ],
+      "alternate_queries": [
+        "What did the Campus Attendance System do?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Semantic Question Similarity System, Traffic Analysis System, Campus Attendance System\nRelevant topics: attendance, system, Semantic Question Similarity System, Gate Entry Attendance System\nRelevant entities: Traffic Analysis System, Campus Attendance System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a008e08e-c782-4d9f-9e4e-22778118322c",
+          "chunk_index": 13,
+          "section_title": "Campus Attendance System:",
+          "score": 0.4064,
+          "semantic_score": 0.7539,
+          "excerpt": "\u2022 Designed and implemented a robust attendance system using Django and Microsoft SQL Server, integrating camera data and course schedules for realtime attendance tracking across educational institutions.\n\n\u2022 The system utilized edge units(cameras with NUC) to capture the student entry/exit and central unit to integrate "
+        },
+        {
+          "chunk_id": "ebdbd953-9bb9-4de1-85a4-dc434f046189",
+          "chunk_index": 14,
+          "section_title": "Gate Entry Attendance System:",
+          "score": 0.4028,
+          "semantic_score": 0.7644,
+          "excerpt": "\u2022 Leveraged Intel's pre-trained models to develop a computer vision-based gate entry system, automating employees attendance in corporate office.\n\n\u2022 Built on Django, the platform provided role-based access for employee and administrators to manage attendance records."
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3451,
+          "semantic_score": 0.7719,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3425,
+          "semantic_score": 0.778,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "[[a008e08e-c782-4d9f-9e4e-22778118322c,ebdbd953-9bb9-4de1-85a4-dc434f046189]]  \n[[a21eb62c-a380-41fd-81ea-621a64ed16d9,a14502c6-0971-475d-bdea-6d168ba199b3]]",
+      "pipeline_answer": "The document mentions these campus: Gate Entry Attendance System, Campus Attendance System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The retrieved chunks provide comprehensive information about the Campus Attendance System: it uses Django and Microsoft SQL Server for real-time tracking, integrates edge units with cameras and central systems, and offers role-based access and SQL triggers for data consistency. All relevant details are included.",
+        "missing_information": []
+      },
+      "answer_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The candidate answer directly addresses the question by stating that the Campus Attendance System was designed and implemented, as mentioned in the document. The answer is complete and relevant, covering the key aspects of the system's functionality. No unsupported claims or missing points are present.",
+        "unsupported_claims": [],
+        "missing_points": []
+      }
+    },
+    {
+      "id": "q9",
+      "question": "What role did the candidate hold at TechCompiler Data Systems?",
+      "query_mode": "fact",
+      "expected_topics": [
+        "TechCompiler Data Systems",
+        "AI/ML Software Developer"
+      ],
+      "alternate_queries": [
+        "What role did the candidate hold at TechCompiler Data Systems?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System\nRelevant topics: data\nRelevant entities: Campus Attendance System, Traffic Analysis System"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.327,
+          "semantic_score": 0.8488,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "8f52afec-1258-421c-a922-54d7a78f8f5e",
+          "chunk_index": 0,
+          "section_title": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM",
+          "score": 0.3191,
+          "semantic_score": 0.8193,
+          "excerpt": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM amaragnihotri1@hotmail.com +91-8587800408 Delhi, India amar-agnihotri-4b092326"
+        },
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3185,
+          "semantic_score": 0.8443,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "425a60d5-a376-4574-950a-29482b05d540",
+          "chunk_index": 1,
+          "section_title": "EDUCATION",
+          "score": 0.3049,
+          "semantic_score": 0.8334,
+          "excerpt": "Indian Institute of Technology, Delhi\n\nMaster of Technology (M.Tech), Computer Science - 6.80 Bachelor of Technology (B.Tech), Computer Science - 6.00"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "NO_ANSWER.",
+      "pipeline_answer": "\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "pass",
+        "score": 1.0,
+        "explanation": "The retrieved chunks directly address the question. The candidate's role at TechCompiler Data Systems is confirmed through the WORK EXPERIENCE section, which explicitly states they led the development of the Campus Attendance System. All relevant information is included in the chunks, making the answer complete.",
+        "missing_information": false
+      },
+      "answer_judgment": {
+        "verdict": "fail",
+        "score": 0.5,
+        "explanation": "The candidate answer is incomplete and partially relevant. While it mentions contributions to TechCompiler Data Systems, the key points (e.g., developing MedicosReport, improving data processing) are not directly tied to the role held there. The answer lacks specificity about the candidate's role in TechCompiler, making it insufficient for the question.",
+        "unsupported_claims": [
+          "Missing specific role mention in TechCompiler Data Systems"
+        ],
+        "missing_points": [
+          "No mention of the candidate's role at TechCompiler Data Systems"
+        ]
+      }
+    },
+    {
+      "id": "q10",
+      "question": "Which degrees did the candidate earn at IIT Delhi?",
+      "query_mode": "list",
+      "expected_topics": [
+        "Indian Institute of Technology, Delhi",
+        "M.Tech",
+        "B.Tech",
+        "Computer Science"
+      ],
+      "alternate_queries": [
+        "Which degrees did the candidate earn at IIT Delhi?\nDocument map: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM Key sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment. Key topics: attendance, system, crossing, System, data, Semantic Question Similarity System.\nRelevant sections: Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, S, Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System\nRelevant topics: Semantic Question Similarity System, Gate Entry Attendance System, Campus Attendance System, Traffic Analysis System, API & Deployment, MedicosReport\nRelevant entities: Delhi"
+      ],
+      "retrieved_chunks": [
+        {
+          "chunk_id": "a14502c6-0971-475d-bdea-6d168ba199b3",
+          "chunk_index": 8,
+          "section_title": "API & Deployment:",
+          "score": 0.3797,
+          "semantic_score": 0.8337,
+          "excerpt": "\u2022 Engineered a gate entry attendance system leveraging Intel pre-trained models, streamlining entry processes for 500+ users daily at Research and Industrial Park, IIT Campus, Hauz Khas, Delhi."
+        },
+        {
+          "chunk_id": "1717594e-16a8-493c-923b-d383e6ce4a26",
+          "chunk_index": 6,
+          "section_title": "API & Deployment:",
+          "score": 0.37,
+          "semantic_score": 0.8157,
+          "excerpt": "Nable IT Consultancy Services Private Limited - Software developer (Computer Vision) Jul 2023 - Jun 2024\n\n\u2022 Designed a Traffic Analysis System using computer vision for real-time pedestrians behavior detection and monitoring (using zebra crossing, cellphone usage, hand in pocket while crossing the road and look left, r"
+        },
+        {
+          "chunk_id": "a21eb62c-a380-41fd-81ea-621a64ed16d9",
+          "chunk_index": 7,
+          "section_title": "API & Deployment:",
+          "score": 0.3574,
+          "semantic_score": 0.8229,
+          "excerpt": "\u2022 Led the development of a Campus Attendance System, enabling real-time attendance tracking with synchronized edge devices (cameras with intel NUC) and a central system.\n\n\u2022 Improved data processing efficiency through SQL triggers for online/offline synchronization."
+        },
+        {
+          "chunk_id": "8f52afec-1258-421c-a922-54d7a78f8f5e",
+          "chunk_index": 0,
+          "section_title": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM",
+          "score": 0.3181,
+          "semantic_score": 0.8316,
+          "excerpt": "Amar Agnihotri AI/ML Senior Software Developer | Innovator in Computer Vision, Speech and LLM amaragnihotri1@hotmail.com +91-8587800408 Delhi, India amar-agnihotri-4b092326"
+        }
+      ],
+      "should_answer_question": true,
+      "raw_answer": "NO_ANSWER",
+      "pipeline_answer": "The document mentions these degrees: Traffic Analysis System, Campus Attendance System.",
+      "answer_status": "answered",
+      "retrieval_judgment": {
+        "verdict": "fail",
+        "score": 0.0,
+        "explanation": "The retrieved chunks do not provide information about the candidate's degrees earned at IIT Delhi. The only mention of their education is in the context of their work experience, not the specific degrees themselves.",
+        "missing_information": true
+      },
+      "answer_judgment": {
+        "verdict": "fail",
+        "score": 0.0,
+        "explanation": "The candidate answer incorrectly identifies 'Traffic Analysis System' and 'Campus Attendance System' as degrees earned at IIT Delhi, but these are systems and not technical degrees. The document explicitly states the candidate earned M.Tech and B.Tech, which are degrees, but the answer is unrelated to that information.",
+        "unsupported_claims": [
+          "The candidate's answer incorrectly identifies 'Traffic Analysis System' and 'Campus Attendance System' as degrees earned at IIT Delhi.",
+          "The answer is incomplete as it does not mention the actual degrees earned (M.Tech and B.Tech)."
+        ],
+        "missing_points": [
+          "The candidate's answer should explicitly state the degrees earned (M.Tech and B.Tech) rather than the systems.",
+          "The answer is not relevant to the question about degrees earned at IIT Delhi."
+        ]
+      }
+    }
+  ]
+}

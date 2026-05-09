@@ -1,0 +1,95 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1306 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+50 760 Td
+(Candidate Profiles Packet) Tj
+T*
+() Tj
+T*
+(Priya Nair) Tj
+T*
+() Tj
+T*
+(6 years experience. Built Python microservices with FastAPI, Celery, Redis, PostgreSQL, and) Tj
+T*
+(Docker. Led an incident reduction effort for asynchronous workflows.) Tj
+T*
+() Tj
+T*
+(Strengths: backend platform ownership, queue design, API reliability, production debugging.) Tj
+T*
+() Tj
+T*
+(Raghav Menon) Tj
+T*
+() Tj
+T*
+(5 years experience. Built semantic search and document question-answering systems using) Tj
+T*
+(sentence transformers, FAISS, reranking, and evaluation tooling.) Tj
+T*
+() Tj
+T*
+(Strengths: LLM products, retrieval quality tuning, prompt controls, source attribution.) Tj
+T*
+() Tj
+T*
+(Asha Kulkarni) Tj
+T*
+() Tj
+T*
+(7 years experience. Strong in Kubernetes, AWS, Terraform, CI/CD, and observability. Limited) Tj
+T*
+(recent Python API work and no direct Celery ownership.) Tj
+T*
+() Tj
+T*
+(Strengths: DevOps depth, platform automation. Risks: weaker application-layer backend fit.) Tj
+T*
+() Tj
+T*
+(Neel Shah) Tj
+T*
+() Tj
+T*
+(2 years experience. Built internal dashboards and simple Flask APIs. Good communication but) Tj
+T*
+(below the target experience band.) Tj
+T*
+() Tj
+T*
+(Strengths: learning speed. Risks: limited scale and insufficient backend depth for the role.) Tj
+T*
+() Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001599 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1669
+%%EOF
