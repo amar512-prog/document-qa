@@ -4,7 +4,7 @@ from app.core.config import Settings
 from app.rag.types import GroundedAnswer
 from app.services.llm_client import LLMUnavailableError
 from app.db.session import session_scope
-from app.models.entities import Document
+from app.models.entities import Document, DocumentChunk
 from app.services.document_processor import process_document
 
 
@@ -40,6 +40,16 @@ def test_upload_process_and_question_flow(client) -> None:
     assert status_after.json()["status"] == "ready"
     assert status_after.json()["processing_stage"] == "ready"
     assert status_after.json()["chunk_count"] > 0
+
+    with session_scope() as db:
+        chunk_rows = (
+            db.query(DocumentChunk)
+            .filter(DocumentChunk.document_id == document_id)
+            .order_by(DocumentChunk.chunk_index.asc())
+            .all()
+        )
+        assert chunk_rows
+        assert {chunk.metadata_json["verification_status"] for chunk in chunk_rows} == {"verified"}
 
     first_answer = client.post(
         f"/documents/{document_id}/questions",

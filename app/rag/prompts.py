@@ -187,11 +187,11 @@ def build_chunk_verification_prompt(
     *,
     document_title: str,
     chunks: list[ChunkDraft],
-    candidate_windows: list[dict[str, int]],
+    boundary_windows: list[dict[str, int]],
     chunk_max_chars: int,
 ) -> str:
     windows: list[str] = []
-    for window in candidate_windows:
+    for window in boundary_windows:
         left_index = window["left_index"]
         right_index = window["right_index"]
         previous_chunk = chunks[left_index - 1] if left_index > 0 else None
@@ -215,7 +215,7 @@ def build_chunk_verification_prompt(
     window_text = "\n\n---\n\n".join(windows)
     return (
         "You are verifying document chunk boundaries after deterministic chunking.\n"
-        "For each candidate boundary, decide whether the right chunk should stay separate or merge with the left chunk.\n"
+        "For each chunk boundary, decide whether the right chunk should stay separate or merge with the left chunk.\n"
         "Choose merge only when the right chunk is a continuation of the same semantic unit, list item group, or subtopic.\n"
         "Choose keep when the right chunk starts a different role, project, section, or independently meaningful unit.\n"
         "Do not rewrite or add facts. Do not use outside knowledge.\n"
@@ -223,7 +223,7 @@ def build_chunk_verification_prompt(
         '{"decisions":[{"left_chunk_index":0,"right_chunk_index":1,"action":"keep","reason":"..."},{"left_chunk_index":1,"right_chunk_index":2,"action":"merge","reason":"..."}]}\n\n'
         f"Document Title: {document_title}\n"
         f"Chunk Max Chars: {chunk_max_chars}\n\n"
-        f"Candidate Boundaries:\n{window_text}\n"
+        f"Chunk Boundaries:\n{window_text}\n"
     )
 
 

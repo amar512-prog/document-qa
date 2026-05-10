@@ -14,8 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-RUN chmod +x scripts/start-api.sh scripts/start-worker.sh
+RUN chmod +x scripts/start-api.sh scripts/start-worker.sh scripts/start-service.sh scripts/predeploy.sh
 
 EXPOSE 8000
 
-CMD ["./scripts/start-api.sh"]
+CMD ["./scripts/start-service.sh"]

@@ -14,19 +14,6 @@ from app.services.llm_client import LLMUnavailableError, OpenAICompatibleClient
 THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 JSON_BLOCK_RE = re.compile(r"\{.*\}", re.DOTALL)
 FENCED_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.IGNORECASE | re.DOTALL)
-CONTINUATION_PREFIXES = (
-    "also ",
-    "another ",
-    "additionally ",
-    "further ",
-    "furthermore ",
-    "the system ",
-    "the platform ",
-    "this solution ",
-    "this system ",
-    "built on ",
-    "it ",
-)
 
 
 def verify_semantic_chunks(
@@ -41,44 +28,44 @@ def verify_semantic_chunks(
     if len(chunks) < 2:
         return annotate_chunks(chunks, verification_status="skipped_too_short")
 
-    candidate_windows = build_candidate_windows(chunks)
-    if not candidate_windows:
-        return annotate_chunks(chunks, verification_status="skipped_no_candidates")
-
+    boundary_windows = build_boundary_windows(chunks)
     llm = llm or OpenAICompatibleClient()
-    try:
-        raw_response = llm.complete(
-            build_chunk_verification_prompt(
-                document_title=document_title,
-                chunks=chunks,
-                candidate_windows=candidate_windows,
-                chunk_max_chars=settings.chunk_max_chars,
-            )
-        )
-    except LLMUnavailableError:
-        return annotate_chunks(chunks, verification_status="skipped_llm_unavailable")
-    except Exception:
-        return annotate_chunks(chunks, verification_status="skipped_llm_error")
-
-    decisions = parse_chunk_verification_response(raw_response)
-    if decisions is None:
-        return annotate_chunks(chunks, verification_status="skipped_invalid_response")
-
     merge_boundaries: set[int] = set()
     decision_notes: dict[int, str] = {}
-    for decision in decisions:
-        left_index = decision.get("left_chunk_index")
-        right_index = decision.get("right_chunk_index")
-        action = str(decision.get("action", "")).strip().lower()
-        if not isinstance(left_index, int) or not isinstance(right_index, int):
-            continue
-        if right_index != left_index + 1:
-            continue
-        if action not in {"merge", "keep"}:
-            continue
-        decision_notes[left_index] = str(decision.get("reason", "")).strip()
-        if action == "merge":
-            merge_boundaries.add(left_index)
+    batch_size = max(1, settings.chunk_verification_max_windows)
+
+    for boundary_batch in batch_boundary_windows(boundary_windows, batch_size):
+        try:
+            raw_response = llm.complete(
+                build_chunk_verification_prompt(
+                    document_title=document_title,
+                    chunks=chunks,
+                    boundary_windows=boundary_batch,
+                    chunk_max_chars=settings.chunk_max_chars,
+                )
+            )
+        except LLMUnavailableError:
+            return annotate_chunks(chunks, verification_status="skipped_llm_unavailable")
+        except Exception:
+            return annotate_chunks(chunks, verification_status="skipped_llm_error")
+
+        decisions = parse_chunk_verification_response(raw_response)
+        if decisions is None:
+            return annotate_chunks(chunks, verification_status="skipped_invalid_response")
+
+        for decision in decisions:
+            left_index = decision.get("left_chunk_index")
+            right_index = decision.get("right_chunk_index")
+            action = str(decision.get("action", "")).strip().lower()
+            if not isinstance(left_index, int) or not isinstance(right_index, int):
+                continue
+            if right_index != left_index + 1:
+                continue
+            if action not in {"merge", "keep"}:
+                continue
+            decision_notes[left_index] = str(decision.get("reason", "")).strip()
+            if action == "merge":
+                merge_boundaries.add(left_index)
 
     return apply_merge_decisions(
         document_title=document_title,
@@ -88,42 +75,23 @@ def verify_semantic_chunks(
     )
 
 
-def build_candidate_windows(chunks: list[ChunkDraft]) -> list[dict[str, int]]:
-    settings = get_settings()
-    candidate_windows: list[dict[str, int]] = []
+def build_boundary_windows(chunks: list[ChunkDraft]) -> list[dict[str, int]]:
+    boundary_windows: list[dict[str, int]] = []
     for left_index in range(len(chunks) - 1):
-        if is_verification_candidate(chunks[left_index], chunks[left_index + 1], settings.chunk_max_chars):
-            candidate_windows.append(
-                {
-                    "left_index": left_index,
-                    "right_index": left_index + 1,
-                }
-            )
-        if len(candidate_windows) >= settings.chunk_verification_max_windows:
-            break
-    return candidate_windows
+        boundary_windows.append(
+            {
+                "left_index": left_index,
+                "right_index": left_index + 1,
+            }
+        )
+    return boundary_windows
 
 
-def is_verification_candidate(left: ChunkDraft, right: ChunkDraft, chunk_max_chars: int) -> bool:
-    if left.section_title != right.section_title and left.heading_path != right.heading_path:
-        return False
-
-    combined_length = len(left.raw_text) + len(right.raw_text) + 2
-    if combined_length > chunk_max_chars + 180:
-        return False
-
-    shorter_chunk = min(len(left.raw_text), len(right.raw_text))
-    if shorter_chunk <= max(180, chunk_max_chars // 4):
-        return True
-
-    if left.raw_text.count("•") and right.raw_text.count("•"):
-        return True
-
-    right_lower = right.raw_text.strip().lower()
-    if any(right_lower.startswith(prefix) for prefix in CONTINUATION_PREFIXES):
-        return True
-
-    return left.section_title == right.section_title
+def batch_boundary_windows(boundary_windows: list[dict[str, int]], batch_size: int) -> list[list[dict[str, int]]]:
+    return [
+        boundary_windows[index : index + batch_size]
+        for index in range(0, len(boundary_windows), batch_size)
+    ]
 
 
 def parse_chunk_verification_response(raw_response: str) -> list[dict[str, object]] | None:

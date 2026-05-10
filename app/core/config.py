@@ -27,11 +27,15 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_model: str | None = None
     openai_timeout_seconds: int = 60
-    local_llm_base_url: str = "http://host.docker.internal:11434/v1"
+    local_llm_base_url: str = "http://host.docker.internal:8000/v1"
     local_llm_api_key: str = "local-dev"
-    local_llm_model: str = "qwen3:0.6b"
+    local_llm_model: str = "Qwen/Qwen3-0.6B"
     local_llm_model_placeholder: str = "local-model"
     default_openai_model: str = "gpt-4.1-mini"
+
+    hf_token: str | None = None
+    hf_inference_provider: str | None = "auto"
+    hf_embedding_model: str | None = None
 
     embedding_model: str = "infgrad/Jasper-Token-Compression-600M"
     embedding_device: str = "cpu"
@@ -116,6 +120,36 @@ class Settings(BaseSettings):
                 f"Check {self.effective_openai_base_url} and model {self.effective_openai_model}."
             )
         return "OpenAI unavailable. Check OPENAI_API_KEY, OPENAI_BASE_URL, and network access."
+
+    @property
+    def local_llm_unavailable_message(self) -> str:
+        return (
+            "Local LLM unavailable. "
+            f"Check {self.local_llm_base_url} and model {self.local_llm_model}."
+        )
+
+    @property
+    def hosted_then_local_llm_unavailable_message(self) -> str:
+        return (
+            "Hosted LLM failed and local fallback is unavailable. "
+            f"Check OPENAI_BASE_URL/OPENAI_API_KEY plus local fallback {self.local_llm_base_url} "
+            f"with model {self.local_llm_model}."
+        )
+
+    @property
+    def use_hf_inference_embeddings(self) -> bool:
+        return self._clean_optional(self.hf_token) is not None
+
+    @property
+    def effective_hf_inference_provider(self) -> str | None:
+        return self._clean_optional(self.hf_inference_provider)
+
+    @property
+    def effective_hf_embedding_model(self) -> str:
+        configured = self._clean_optional(self.hf_embedding_model)
+        if configured:
+            return configured
+        return self.embedding_model
 
 
 @lru_cache(maxsize=1)

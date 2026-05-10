@@ -29,6 +29,22 @@ def keyword_vector(text: str) -> np.ndarray:
 
 class FakeLLM:
     def complete(self, prompt: str, *, system_prompt: str | None = None) -> str:
+        if "You are verifying document chunk boundaries after deterministic chunking." in prompt:
+            decisions = []
+            for line in prompt.splitlines():
+                if not line.startswith("Boundary:"):
+                    continue
+                left_text, right_text = line.split(":", 1)[1].strip().split("-", 1)
+                decisions.append(
+                    {
+                        "left_chunk_index": int(left_text),
+                        "right_chunk_index": int(right_text),
+                        "action": "keep",
+                        "reason": "The chunks are independently meaningful.",
+                    }
+                )
+            return json.dumps({"decisions": decisions})
+
         if "Rewrite the user's latest question" in prompt:
             if "Which of those are mandatory?" in prompt:
                 return "Which of the listed skills are mandatory for this role?"
@@ -145,7 +161,7 @@ def app_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
     db_path = tmp_path / "test.db"
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_path}")
     monkeypatch.setenv("REDIS_URL", "redis://localhost:6379/9")
-    monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:11434/v1")
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost:8000/v1")
     monkeypatch.setenv("OPENAI_API_KEY", "local-dev")
     monkeypatch.setenv("OPENAI_MODEL", "local-model")
     monkeypatch.setenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
@@ -176,6 +192,7 @@ def client(app_environment, monkeypatch: pytest.MonkeyPatch):
         lambda document_id: SimpleNamespace(id=f"task-{document_id}"),
     )
     monkeypatch.setattr("app.services.qa_service.OpenAICompatibleClient", FakeLLM)
+    monkeypatch.setattr("app.rag.chunk_verification.OpenAICompatibleClient", FakeLLM)
     monkeypatch.setattr(
         "app.services.document_processor.embed_texts",
         lambda texts: np.asarray([keyword_vector(text) for text in texts], dtype="float32"),

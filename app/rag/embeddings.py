@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import inspect
+import logging
 from functools import lru_cache
 
 import numpy as np
 
 from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=1)
@@ -30,7 +33,32 @@ def get_embedding_model():
     return SentenceTransformer(settings.embedding_model, **init_kwargs)
 
 
+@lru_cache(maxsize=1)
+def get_hf_inference_client():
+    from huggingface_hub import InferenceClient
+
+    settings = get_settings()
+    init_kwargs: dict[str, object] = {
+        "api_key": settings.hf_token,
+    }
+    if settings.effective_hf_inference_provider:
+        init_kwargs["provider"] = settings.effective_hf_inference_provider
+    return InferenceClient(**init_kwargs)
+
+
 def embed_texts(texts: list[str], *, is_query: bool = False) -> np.ndarray:
+    settings = get_settings()
+    if settings.use_hf_inference_embeddings:
+        try:
+            return _embed_texts_via_hf_api(texts, is_query=is_query)
+        except Exception as exc:
+            logger.warning("HF embedding API failed; falling back to local embedder: %s", exc)
+            return _embed_texts_locally(texts, is_query=is_query)
+
+    return _embed_texts_locally(texts, is_query=is_query)
+
+
+def _embed_texts_locally(texts: list[str], *, is_query: bool) -> np.ndarray:
     settings = get_settings()
     model = get_embedding_model()
     encode_kwargs = {
@@ -51,6 +79,23 @@ def embed_texts(texts: list[str], *, is_query: bool = False) -> np.ndarray:
 
 def embed_query(text: str) -> np.ndarray:
     return embed_texts([text], is_query=True)[0]
+
+
+def _embed_texts_via_hf_api(texts: list[str], *, is_query: bool) -> np.ndarray:
+    settings = get_settings()
+    client = get_hf_inference_client()
+    request_kwargs: dict[str, object] = {
+        "model": settings.effective_hf_embedding_model,
+        "normalize": True,
+    }
+    if is_query and settings.embedding_query_prompt_name:
+        request_kwargs["prompt_name"] = settings.embedding_query_prompt_name
+
+    response = client.feature_extraction(texts, **request_kwargs)
+    embeddings = np.asarray(response, dtype="float32")
+    if embeddings.ndim == 1:
+        embeddings = embeddings.reshape(1, -1)
+    return embeddings
 
 
 def _build_tokenizer_kwargs(settings) -> dict[str, object]:

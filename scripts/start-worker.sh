@@ -1,4 +1,4 @@
 #!/usr/bin/env sh
 set -e
 
-celery -A app.worker.celery_app.celery_app worker --loglevel=info --concurrency="${CELERY_CONCURRENCY:-1}"
+exec celery -A app.worker.celery_app.celery_app worker --loglevel=info --concurrency="${CELERY_CONCURRENCY:-1}"
