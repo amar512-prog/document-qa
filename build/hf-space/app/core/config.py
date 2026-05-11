@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     openai_api_key: str | None = None
     openai_model: str | None = None
-    openai_timeout_seconds: int = 60
+    openai_timeout_seconds: int = 180
     local_llm_base_url: str = "http://host.docker.internal:8000/v1"
     local_llm_api_key: str = "local-dev"
     local_llm_model: str = "Qwen/Qwen3-0.6B"
@@ -49,14 +49,17 @@ class Settings(BaseSettings):
     chunk_max_chars: int = 900
     chunk_overlap_chars: int = 120
     chunk_verification_enabled: bool = True
-    chunk_verification_max_windows: int = 24
+    chunk_verification_max_windows: int = 4
+    chunk_verification_trace_enabled: bool = False
     top_k: int = 6
     max_evidence_chunks: int = 6
-    max_context_chars: int = 5000
+    max_context_chars: int = 10000
     min_retrieval_score: float = 0.35
     quality_max_plan_queries: int = 3
     quality_candidate_pool_size: int = 12
     quality_max_selected_chunks: int = 4
+    llm_trace_enabled: bool = False
+    llm_trace_max_chars: int = 16000
 
     max_upload_mb: int = 15
     allowed_extensions: str = ".pdf,.docx"

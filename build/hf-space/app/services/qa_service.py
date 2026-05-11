@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -23,6 +25,7 @@ from app.repositories.documents import DocumentRepository
 from app.services.document_service import require_document_embedding_compatible, require_document_ready
 from app.services.llm_client import LLMUnavailableError, OpenAICompatibleClient
 
+logger = logging.getLogger(__name__)
 
 def ask_question(
     db: Session,
@@ -100,20 +103,28 @@ def ask_question(
                 full_document_context=scope_decision.chunk_scope == "all_chunks",
             )
         )
+        logger.warning(f"LLM raw answer: {raw_answer}")
     except LLMUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
     grounded_answer = verify_grounded_answer(raw_answer, hits)
-    grounded_answer = align_grounded_answer_to_query(rewritten_query, grounded_answer, hits)
+    logger.warning(f"Grounded answer after verification: {grounded_answer}")
+    # grounded_answer = align_grounded_answer_to_query(rewritten_query, grounded_answer, hits)
+    # logger.warning(f"Grounded answer after alignment: {grounded_answer}")
     fallback_answer = build_extractive_fallback_answer(rewritten_query, hits)
-    if grounded_answer.status == "no_answer" or should_prefer_fallback_answer(rewritten_query, grounded_answer, fallback_answer, hits):
+    logger.warning(f"Fallback answer: {fallback_answer}")
+    if grounded_answer.status == "no_answer":# or should_prefer_fallback_answer(rewritten_query, grounded_answer, fallback_answer, hits):
         grounded_answer = fallback_answer
+        logger.warning(f"Using fallback answer: {grounded_answer}")
     source_snippets = build_sources_from_hits(hits, grounded_answer.cited_chunk_ids)
+    logger.warning(f"Source snippets: {source_snippets}")
 
     if grounded_answer.status == "no_answer":
+        logger.warning("No answer found")
         response = build_safe_no_answer_response(conversation.id, rewritten_query, retrieval_mode=retrieval_mode)
+        logger.warning(f"Safe no answer response: {response.answer}")
         conversations.add_message(
             conversation_id=conversation.id,
             role="assistant",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import replace
 
@@ -10,6 +11,7 @@ from app.rag.prompts import build_chunk_verification_prompt
 from app.rag.types import ChunkDraft
 from app.services.llm_client import LLMUnavailableError, OpenAICompatibleClient
 
+logger = logging.getLogger(__name__)
 
 THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 JSON_BLOCK_RE = re.compile(r"\{.*\}", re.DOTALL)
@@ -29,29 +31,63 @@ def verify_semantic_chunks(
         return annotate_chunks(chunks, verification_status="skipped_too_short")
 
     boundary_windows = build_boundary_windows(chunks)
+    boundary_batches = batch_boundary_windows(boundary_windows, max(1, settings.chunk_verification_max_windows))
     llm = llm or OpenAICompatibleClient()
     merge_boundaries: set[int] = set()
     decision_notes: dict[int, str] = {}
-    batch_size = max(1, settings.chunk_verification_max_windows)
+    completed_batches = 0
+    failure_status: str | None = None
 
-    for boundary_batch in batch_boundary_windows(boundary_windows, batch_size):
+    if settings.chunk_verification_trace_enabled:
+        logger.warning(
+            "[chunk-verification] document=%s chunk_count=%s boundary_count=%s batch_count=%s batch_size=%s",
+            document_title,
+            len(chunks),
+            len(boundary_windows),
+            len(boundary_batches),
+            settings.chunk_verification_max_windows,
+        )
+
+    for batch_index, boundary_batch in enumerate(boundary_batches, start=1):
+        prompt = build_chunk_verification_prompt(
+            document_title=document_title,
+            chunks=chunks,
+            boundary_windows=boundary_batch,
+            chunk_max_chars=settings.chunk_max_chars,
+        )
+        if settings.chunk_verification_trace_enabled:
+            logger.warning(
+                "[chunk-verification] document=%s batch=%s/%s prompt_chars=%s boundaries=%s",
+                document_title,
+                batch_index,
+                len(boundary_batches),
+                len(prompt),
+                ",".join(f"{window['left_index']}-{window['right_index']}" for window in boundary_batch),
+            )
         try:
             raw_response = llm.complete(
-                build_chunk_verification_prompt(
-                    document_title=document_title,
-                    chunks=chunks,
-                    boundary_windows=boundary_batch,
-                    chunk_max_chars=settings.chunk_max_chars,
-                )
+                prompt,
+                trace_label=f"chunk_verification:{document_title}:batch_{batch_index}_of_{len(boundary_batches)}",
             )
         except LLMUnavailableError:
-            return annotate_chunks(chunks, verification_status="skipped_llm_unavailable")
+            failure_status = "skipped_llm_unavailable"
+            break
         except Exception:
-            return annotate_chunks(chunks, verification_status="skipped_llm_error")
+            failure_status = "skipped_llm_error"
+            break
 
         decisions = parse_chunk_verification_response(raw_response)
         if decisions is None:
-            return annotate_chunks(chunks, verification_status="skipped_invalid_response")
+            if settings.chunk_verification_trace_enabled:
+                logger.warning(
+                    "[chunk-verification] document=%s batch=%s/%s invalid_json_response_chars=%s",
+                    document_title,
+                    batch_index,
+                    len(boundary_batches),
+                    len(raw_response),
+                )
+            failure_status = "skipped_invalid_response"
+            break
 
         for decision in decisions:
             left_index = decision.get("left_chunk_index")
@@ -66,12 +102,28 @@ def verify_semantic_chunks(
             decision_notes[left_index] = str(decision.get("reason", "")).strip()
             if action == "merge":
                 merge_boundaries.add(left_index)
+        if settings.chunk_verification_trace_enabled:
+            logger.warning(
+                "[chunk-verification] document=%s batch=%s/%s parsed_decisions=%s merges_so_far=%s",
+                document_title,
+                batch_index,
+                len(boundary_batches),
+                len(decisions),
+                len(merge_boundaries),
+            )
+        completed_batches = batch_index
 
+    if failure_status is not None and completed_batches == 0:
+        return annotate_chunks(chunks, verification_status=failure_status)
+
+    verification_status = "verified_partial" if failure_status is not None else "verified"
     return apply_merge_decisions(
         document_title=document_title,
         chunks=chunks,
         merge_boundaries=merge_boundaries,
         decision_notes=decision_notes,
+        verification_status=verification_status,
+        completed_batches=completed_batches or len(boundary_batches),
     )
 
 
@@ -127,6 +179,8 @@ def apply_merge_decisions(
     chunks: list[ChunkDraft],
     merge_boundaries: set[int],
     decision_notes: dict[int, str],
+    verification_status: str,
+    completed_batches: int,
 ) -> list[ChunkDraft]:
     verified_chunks: list[ChunkDraft] = []
     cursor = 0
@@ -149,6 +203,8 @@ def apply_merge_decisions(
                 chunk_index=new_chunk_index,
                 action=action,
                 boundary_reasons=boundary_reasons,
+                verification_status=verification_status,
+                completed_batches=completed_batches,
             )
         )
         new_chunk_index += 1
@@ -170,6 +226,8 @@ def build_verified_chunk(
     chunk_index: int,
     action: str,
     boundary_reasons: list[str],
+    verification_status: str,
+    completed_batches: int,
 ) -> ChunkDraft:
     first_chunk = group[0]
     raw_text = "\n\n".join(chunk.raw_text.strip() for chunk in group if chunk.raw_text.strip())
@@ -187,9 +245,10 @@ def build_verified_chunk(
     metadata = dict(verified_chunk.metadata)
     metadata["is_semantic_chunk"] = True
     metadata["document_title"] = document_title
-    metadata["verification_status"] = "verified"
+    metadata["verification_status"] = verification_status
     metadata["verification_action"] = action
     metadata["verified_from_chunk_indices"] = original_indices
+    metadata["verification_completed_batches"] = completed_batches
     if boundary_reasons:
         metadata["verification_reasons"] = [reason for reason in boundary_reasons if reason]
     return replace(verified_chunk, metadata=metadata)

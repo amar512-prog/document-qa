@@ -1,4 +1,5 @@
 from __future__ import annotations
+import json
 
 from app.core.config import get_settings
 from app.rag.types import ChunkDraft, SearchHit
@@ -191,6 +192,17 @@ def build_chunk_verification_prompt(
     chunk_max_chars: int,
 ) -> str:
     windows: list[str] = []
+    decision_skeleton = {
+        "decisions": [
+            {
+                "left_chunk_index": window["left_index"],
+                "right_chunk_index": window["right_index"],
+                "action": "",
+                "reason": "",
+            }
+            for window in boundary_windows
+        ]
+    }
     for window in boundary_windows:
         left_index = window["left_index"]
         right_index = window["right_index"]
@@ -219,8 +231,10 @@ def build_chunk_verification_prompt(
         "Choose merge only when the right chunk is a continuation of the same semantic unit, list item group, or subtopic.\n"
         "Choose keep when the right chunk starts a different role, project, section, or independently meaningful unit.\n"
         "Do not rewrite or add facts. Do not use outside knowledge.\n"
-        "Return strict JSON only in the format:\n"
-        '{"decisions":[{"left_chunk_index":0,"right_chunk_index":1,"action":"keep","reason":"..."},{"left_chunk_index":1,"right_chunk_index":2,"action":"merge","reason":"..."}]}\n\n'
+        "Return one decision for every boundary in the same order.\n"
+        "Return strict JSON only in the following format.\n"
+        f'JSON schema:\n'
+        f"{json.dumps(decision_skeleton, indent=2)}\n\n"
         f"Document Title: {document_title}\n"
         f"Chunk Max Chars: {chunk_max_chars}\n\n"
         f"Chunk Boundaries:\n{window_text}\n"

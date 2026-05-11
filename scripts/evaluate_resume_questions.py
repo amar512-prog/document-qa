@@ -21,18 +21,19 @@ from app.models.entities import Document
 from app.rag.extraction import extract_document
 from app.rag.grounding import (
     THINK_BLOCK_RE,
-    align_grounded_answer_to_query,
-    build_extractive_fallback_answer,
-    should_prefer_fallback_answer,
-    verify_grounded_answer,
 )
-from app.rag.prompts import LLM_NO_ANSWER_TOKEN, build_answer_prompt
+from app.rag.prompts import LLM_NO_ANSWER_TOKEN
 from app.rag.query_scope import QueryScopeDecision, determine_query_scope
 from app.rag.query_expansion import infer_query_mode
 from app.rag.retrieval import should_answer_question
 from app.rag.types import SearchHit
 from app.services.llm_client import OpenAICompatibleClient
-from app.services.qa_service import build_retrieval_queries, load_all_chunk_evidence, retrieve_question_evidence
+from app.services.qa_service import (
+    build_retrieval_queries,
+    generate_answer_from_hits,
+    load_all_chunk_evidence,
+    retrieve_question_evidence,
+)
 
 
 JSON_BLOCK_RE = re.compile(r"\{.*\}", re.DOTALL)
@@ -85,12 +86,23 @@ def parse_args() -> argparse.Namespace:
         default="latency",
         help="Retrieval strategy to evaluate.",
     )
+    parser.add_argument(
+        "--question-id",
+        action="append",
+        default=[],
+        help="Optional question id to evaluate. Repeat to run a subset like --question-id q11 --question-id q12.",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     questions = load_question_cases(Path(args.questions))
+    if args.question_id:
+        requested_ids = set(args.question_id)
+        questions = [case for case in questions if case.id in requested_ids]
+        if not questions:
+            raise SystemExit(f"No questions matched requested ids: {sorted(requested_ids)}")
     llm = OpenAICompatibleClient()
 
     with session_scope() as db:
@@ -170,6 +182,7 @@ def evaluate_question(
         documents=[document],
         llm=llm,
         conversation_history=[],
+        trace_label=f"eval:{case.id}:query_scope",
     )
     scoped_documents = [document]
     if scope_decision.chunk_scope == "all_chunks":
@@ -189,12 +202,14 @@ def evaluate_question(
             alternate_queries=alternate_queries,
             llm=llm,
             retrieval_mode=retrieval_mode,
-    )
+            trace_label_prefix=f"eval:{case.id}",
+        )
     pipeline_answer, answer_status, raw_answer = build_pipeline_answer(
         case.question,
         hits,
         llm,
         full_document_context=scope_decision.chunk_scope == "all_chunks",
+        trace_label_prefix=f"eval:{case.id}",
     )
     retrieval_judgment = (
         judge_all_chunk_delivery(
@@ -205,6 +220,7 @@ def evaluate_question(
         )
         if case.expected_scope == "all_chunks"
         else judge_retrieval(
+            question_id=case.id,
             question=case.question,
             full_document_text=full_document_text,
             hits=hits,
@@ -212,6 +228,7 @@ def evaluate_question(
         )
     )
     answer_judgment = judge_answer(
+        question_id=case.id,
         question=case.question,
         full_document_text=full_document_text,
         candidate_answer=pipeline_answer,
@@ -248,16 +265,20 @@ def build_pipeline_answer(
     llm: OpenAICompatibleClient,
     *,
     full_document_context: bool = False,
+    trace_label_prefix: str | None = None,
 ) -> tuple[str, str, str]:
     settings = get_settings()
     if not should_answer_question(hits):
         return settings.answer_no_match_text, "no_answer", ""
 
-    raw_answer = llm.complete(build_answer_prompt(question, hits, full_document_context=full_document_context)).strip()
-    grounded_answer = verify_grounded_answer(raw_answer, hits)
-    grounded_answer = align_grounded_answer_to_query(question, grounded_answer, hits)
-    fallback_answer = build_extractive_fallback_answer(question, hits)
-    if grounded_answer.status == "no_answer" or should_prefer_fallback_answer(question, grounded_answer, fallback_answer, hits):
+    raw_answer, grounded_answer, fallback_answer = generate_answer_from_hits(
+        question,
+        hits,
+        llm,
+        full_document_context=full_document_context,
+        trace_label_prefix=trace_label_prefix,
+    )
+    if grounded_answer.status == "no_answer":
         grounded_answer = fallback_answer
     return grounded_answer.answer, grounded_answer.status, raw_answer
 
@@ -309,6 +330,7 @@ def judge_all_chunk_delivery(
 
 def judge_retrieval(
     *,
+    question_id: str,
     question: str,
     full_document_text: str,
     hits: list[SearchHit],
@@ -338,11 +360,17 @@ def judge_retrieval(
         f"Retrieved chunks:\n{retrieved_text or 'No chunks retrieved.'}\n\n"
         f"Full document text:\n{full_document_text}\n"
     )
-    return complete_json(llm, prompt, fallback={"verdict": "fail", "score": 0.0, "explanation": "Judge parsing failed.", "missing_information": []})
+    return complete_json(
+        llm,
+        prompt,
+        fallback={"verdict": "fail", "score": 0.0, "explanation": "Judge parsing failed.", "missing_information": []},
+        trace_label=f"eval:{question_id}:retrieval_judge",
+    )
 
 
 def judge_answer(
     *,
+    question_id: str,
     question: str,
     full_document_text: str,
     candidate_answer: str,
@@ -369,11 +397,21 @@ def judge_answer(
             "unsupported_claims": [],
             "missing_points": [],
         },
+        trace_label=f"eval:{question_id}:answer_judge",
     )
 
 
-def complete_json(llm: OpenAICompatibleClient, prompt: str, *, fallback: dict[str, Any]) -> dict[str, Any]:
-    raw = llm.complete(prompt).strip()
+def complete_json(
+    llm: OpenAICompatibleClient,
+    prompt: str,
+    *,
+    fallback: dict[str, Any],
+    trace_label: str | None = None,
+) -> dict[str, Any]:
+    try:
+        raw = llm.complete(prompt, trace_label=trace_label).strip()
+    except TypeError:
+        raw = llm.complete(prompt).strip()
     cleaned = clean_llm_text(raw)
     candidate_blocks: list[str] = []
 

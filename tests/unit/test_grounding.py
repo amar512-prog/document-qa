@@ -65,6 +65,27 @@ def test_grounding_rejects_unknown_citations() -> None:
     assert answer.cited_chunk_ids == []
 
 
+def test_grounding_accepts_citation_aliases() -> None:
+    hits = [make_hit("chunk-1", "Python and FastAPI are mandatory for this backend role.")]
+    answer = verify_grounded_answer("Python and FastAPI are mandatory for this backend role. [[C1]]", hits)
+
+    assert answer.status == "answered"
+    assert answer.cited_chunk_ids == ["chunk-1"]
+
+
+def test_grounding_strips_inline_alias_markers_from_answer_text() -> None:
+    hits = [make_hit("chunk-1", "Python and FastAPI are mandatory for this backend role.")]
+    raw_answer = (
+        "Python and FastAPI are mandatory for this backend role (C1), and the requirement is explicit. [[C1]]"
+    )
+
+    answer = verify_grounded_answer(raw_answer, hits)
+
+    assert answer.status == "answered"
+    assert answer.answer == "Python and FastAPI are mandatory for this backend role, and the requirement is explicit."
+    assert answer.cited_chunk_ids == ["chunk-1"]
+
+
 def test_grounding_reads_answer_after_think_block() -> None:
     hits = [make_hit("chunk-1", "Python and FastAPI are mandatory for this backend role.")]
     raw_answer = "<think>I should cite the document.</think>\nPython and FastAPI are mandatory for this backend role. [[chunk-1]]"

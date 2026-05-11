@@ -28,7 +28,14 @@ def keyword_vector(text: str) -> np.ndarray:
 
 
 class FakeLLM:
-    def complete(self, prompt: str, *, system_prompt: str | None = None) -> str:
+    def complete(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str | None = None,
+        trace_label: str | None = None,
+        **_: object,
+    ) -> str:
         if "You are verifying document chunk boundaries after deterministic chunking." in prompt:
             decisions = []
             for line in prompt.splitlines():

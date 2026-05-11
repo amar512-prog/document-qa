@@ -139,6 +139,7 @@ button:disabled {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 14px;
+  flex-direction: column;
 }
 
 .document-list,

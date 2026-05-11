@@ -12,7 +12,14 @@ class BatchVerificationLLM:
         self.responses = list(responses)
         self.prompts: list[str] = []
 
-    def complete(self, prompt: str, *, system_prompt: str | None = None) -> str:
+    def complete(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str | None = None,
+        trace_label: str | None = None,
+        **_: object,
+    ) -> str:
         self.prompts.append(prompt)
         response = self.responses.pop(0)
         if isinstance(response, Exception):
@@ -24,7 +31,14 @@ class FakeVerificationLLM:
     def __init__(self, response: str) -> None:
         self.response = response
 
-    def complete(self, prompt: str, *, system_prompt: str | None = None) -> str:
+    def complete(
+        self,
+        prompt: str,
+        *,
+        system_prompt: str | None = None,
+        trace_label: str | None = None,
+        **_: object,
+    ) -> str:
         return self.response
 
 
@@ -140,3 +154,39 @@ def test_chunk_verification_marks_chunks_unavailable_when_both_verifiers_fail() 
     assert len(verified) == 2
     assert verified[0].metadata["verification_status"] == "skipped_llm_unavailable"
     assert verified[1].metadata["verification_status"] == "skipped_llm_unavailable"
+
+
+def test_chunk_verification_preserves_successful_batches_before_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "app.rag.chunk_verification.get_settings",
+        lambda: __import__("app.core.config", fromlist=["Settings"]).Settings(
+            _env_file=None,
+            chunk_verification_max_windows=1,
+        ),
+    )
+    chunks = [
+        make_chunk(0, "Section A", "Alpha statement."),
+        make_chunk(1, "Section B", "Bravo statement."),
+        make_chunk(2, "Section C", "Charlie statement."),
+    ]
+    llm = BatchVerificationLLM(
+        [
+            json.dumps(
+                {
+                    "decisions": [
+                        {"left_chunk_index": 0, "right_chunk_index": 1, "action": "merge", "reason": "Continuation."}
+                    ]
+                }
+            ),
+            LLMUnavailableError("second batch failed"),
+        ]
+    )
+
+    verified = verify_semantic_chunks("Candidate Resume", chunks, llm=llm)
+
+    assert len(llm.prompts) == 2
+    assert len(verified) == 2
+    assert verified[0].metadata["verification_status"] == "verified_partial"
+    assert verified[0].metadata["verification_action"] == "merge"
+    assert verified[0].metadata["verified_from_chunk_indices"] == [0, 1]
+    assert verified[0].metadata["verification_completed_batches"] == 1
