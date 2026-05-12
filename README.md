@@ -25,7 +25,7 @@ A FastAPI-based document question-answering system. Users can upload PDFs or DOC
 
 ## Architecture
 
-The full architecture, ingestion flow, retrieval modes, deployment topology, configuration behavior, and troubleshooting notes live in [docs/architecture.md](/Users/amar/Documents/hirehub_task_amar/docs/architecture.md).
+The full architecture, ingestion flow, retrieval modes, deployment topology, configuration behavior, and troubleshooting notes live in [docs/architecture.md](./docs/architecture.md).
 
 Use that document as the deeper source of truth for:
 
@@ -146,7 +146,7 @@ If you change `EMBEDDING_MODEL` after documents have already been indexed, repro
 
 ## Sample Documents
 
-The repo includes 4 synthetic sample documents under [`sample_docs`](/Users/amar/Documents/hirehub_task_amar/sample_docs). They happen to use recruitment-style content, but the API and UI are designed for general document Q&A:
+The repo includes 4 synthetic sample documents under [`sample_docs`](./sample_docs). They happen to use recruitment-style content, but the API and UI are designed for general document Q&A:
 
 - `Amar_Agnihotri_Resume.pdf`
 - `interview_policy_and_scorecard.docx`
@@ -222,23 +222,49 @@ The tests cover semantic chunking, grounding verification, retrieval thresholds,
 
 ## Evaluation Snapshot
 
-On May 10, 2026, I ran a clean local Docker evaluation pass after deleting every existing document from the app, ingesting only [`sample_docs/Amar_Agnihotri_Resume.pdf`](/Users/amar/Documents/hirehub_task_amar/sample_docs/Amar_Agnihotri_Resume.pdf), and waiting for the fresh upload to reach `ready` with `chunk_count=15`. Both runs used the live local stack plus the local OpenAI-compatible `qwen3:0.6b` model.
+On May 12, 2026, I ran a live local Docker latency-mode evaluation after ingesting only [`sample_docs/Amar_Agnihotri_Resume.pdf`](./sample_docs/Amar_Agnihotri_Resume.pdf). The run used the local OpenAI-compatible `qwen3:0.6b` model.
 
-Fresh report artifacts:
+Latency report artifact:
 
-- [reports/amar_resume_eval_report_latency_mode_live.json](/Users/amar/Documents/hirehub_task_amar/reports/amar_resume_eval_report_latency_mode_live.json)
-- [reports/amar_resume_eval_report_quality_mode_live.json](/Users/amar/Documents/hirehub_task_amar/reports/amar_resume_eval_report_quality_mode_live.json)
+- [reports/amar_resume_eval_report_latency_mode_live.json](./reports/amar_resume_eval_report_latency_mode_live.json)
 
-Measured results on the same 15-question set:
+Measured results on the 15-question set:
 
-- `latency` mode: retrieval `14/15` pass (`93.3%`), answer quality `11/15` pass (`73.3%`)
-- `quality` mode: retrieval `13/15` pass (`86.7%`), answer quality `13/15` pass (`86.7%`)
+- `latency` mode retrieval: `13/15` pass (`86.7%`)
+- `latency` mode answer quality: `12/15` pass (`80.0%`)
+- `latency` mode no-match count: `0`
 
-Remaining failure buckets from this clean run:
+Remaining non-pass buckets from this run:
 
-- `latency` mode still struggled on list-to-answer formatting for `q1` and `q3`, plus broad synthesis questions `q14` and `q15`
-- `quality` mode fixed the narrow list questions, but still missed broad full-resume synthesis on `q15` and produced an incomplete all-chunks answer on `q14`
-- `quality` mode also had one retrieval-scope miss on `q9`, where the final answer was acceptable but the evaluator judged the retrieved evidence path as insufficient
+- retrieval misses:
+  - `q1`: focused retrieval missed the most relevant evidence section for a narrow list-style lookup
+  - `q4`: retrieval stayed on adjacent technical/project context instead of the exact field the question was asking for
+- answer-quality misses:
+  - `q1`: the final answer was incomplete for a field-extraction question
+  - `q9`: the final answer anchored on the wrong work item/entity
+  - `q13`: the broad summary answer was partially correct but repetitive and missed some key highlights
+
+On May 12, 2026, I also ran a live local Docker quality-mode evaluation on the same fresh [`sample_docs/Amar_Agnihotri_Resume.pdf`](./sample_docs/Amar_Agnihotri_Resume.pdf) ingestion, again using the local OpenAI-compatible `qwen3:0.6b` model.
+
+Quality report artifact:
+
+- [reports/amar_resume_eval_report_quality_mode_live.json](./reports/amar_resume_eval_report_quality_mode_live.json)
+
+Measured results on the 15-question set:
+
+- `quality` mode retrieval: `13/15` pass (`86.7%`)
+- `quality` mode answer quality: `12/15` pass (`80.0%`)
+- `quality` mode no-match count: `0`
+
+Remaining non-pass buckets from this run:
+
+- retrieval misses:
+  - `q4`: retrieval found related technical context but not the exact evidence needed for the requested field
+  - `q9`: retrieval was relevant but not specific enough to resolve the requested role/detail confidently
+- answer-quality misses:
+  - `q9`: the final answer attached to the wrong work item/entity
+  - `q10`: the evaluator/judge output could not be parsed cleanly
+  - `q12`: the evaluator/judge output could not be parsed cleanly after the broad full-document answer path
 
 ## Deployment Notes
 
@@ -292,18 +318,18 @@ EMBEDDING_TRUST_REMOTE_CODE=true
 
 ### Space notes
 
-- The Space starts PostgreSQL, Redis, the Celery worker, and the FastAPI API from [`deploy/huggingface-space/start-space.sh`](/Users/amar/Documents/hirehub_task_amar/deploy/huggingface-space/start-space.sh).
+- The Space starts PostgreSQL, Redis, the Celery worker, and the FastAPI API from [`deploy/huggingface-space/start-space.sh`](./deploy/huggingface-space/start-space.sh).
 - Uploaded files, chunk metadata, conversations, and serialized FAISS indexes remain stored in PostgreSQL.
-- The bundled Space files live in [`deploy/huggingface-space`](/Users/amar/Documents/hirehub_task_amar/deploy/huggingface-space), and the generated upload bundle is built into [`build/hf-space`](/Users/amar/Documents/hirehub_task_amar/build/hf-space).
+- The bundled Space files live in [`deploy/huggingface-space`](./deploy/huggingface-space), and the generated upload bundle is built into [`build/hf-space`](./build/hf-space).
 - The hosted Space uses `Qwen/Qwen3-Embedding-8B` through the Hugging Face router for primary embeddings and falls back to a local `infgrad/Jasper-Token-Compression-600M` embedder if the API-backed request is unavailable.
 
 ## Railway Deployment
 
 This repo includes Railway-ready service configs:
 
-- API: [`deploy/railway/api.toml`](/Users/amar/Documents/hirehub_task_amar/deploy/railway/api.toml)
-- Worker: [`deploy/railway/worker.toml`](/Users/amar/Documents/hirehub_task_amar/deploy/railway/worker.toml)
-- Notes: [`deploy/railway/README.md`](/Users/amar/Documents/hirehub_task_amar/deploy/railway/README.md)
+- API: [`deploy/railway/api.toml`](./deploy/railway/api.toml)
+- Worker: [`deploy/railway/worker.toml`](./deploy/railway/worker.toml)
+- Notes: [`deploy/railway/README.md`](./deploy/railway/README.md)
 
 ### Hosted architecture
 
@@ -353,9 +379,9 @@ EMBEDDING_TOKENIZER_PADDING_SIDE=left
 
 Notes:
 
-- Railway injects `PORT` automatically. [`scripts/start-api.sh`](/Users/amar/Documents/hirehub_task_amar/scripts/start-api.sh) now respects that value.
-- [`scripts/start-service.sh`](/Users/amar/Documents/hirehub_task_amar/scripts/start-service.sh) dispatches the image to `api` or `worker` based on `SERVICE_ROLE`.
-- [`scripts/predeploy.sh`](/Users/amar/Documents/hirehub_task_amar/scripts/predeploy.sh) still supports the per-service config-as-code path, but the hosted setup can also rely on `RUN_MIGRATIONS_ON_START=true` for the API service if you deploy both services from the same default image command.
+- Railway injects `PORT` automatically. [`scripts/start-api.sh`](./scripts/start-api.sh) now respects that value.
+- [`scripts/start-service.sh`](./scripts/start-service.sh) dispatches the image to `api` or `worker` based on `SERVICE_ROLE`.
+- [`scripts/predeploy.sh`](./scripts/predeploy.sh) still supports the per-service config-as-code path, but the hosted setup can also rely on `RUN_MIGRATIONS_ON_START=true` for the API service if you deploy both services from the same default image command.
 - The worker does not expose an HTTP port and should set `RUN_MIGRATIONS_ON_START=false`.
 
 ### Hosted smoke test
@@ -365,7 +391,7 @@ After both services are healthy:
 1. Open the API public domain.
 2. Verify `/health` returns `200`.
 3. Open `/docs` and `/demo`.
-4. Upload the sample documents from [`sample_docs`](/Users/amar/Documents/hirehub_task_amar/sample_docs).
+4. Upload the sample documents from [`sample_docs`](./sample_docs).
 5. Verify:
    - document ingestion moves from `queued` to `ready`
    - single-document Q&A works

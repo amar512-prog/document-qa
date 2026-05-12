@@ -47,4 +47,4 @@ Recommended Space variables:
 
 `HF_EMBEDDING_MODEL` is the primary API-backed embedder. `EMBEDDING_MODEL` remains the local fallback model if the HF embedding API is unavailable.
 
-The generated Space bundle is created under [`build/hf-space`](/Users/amar/Documents/hirehub_task_amar/build/hf-space) by [`scripts/build_hf_space_bundle.py`](/Users/amar/Documents/hirehub_task_amar/scripts/build_hf_space_bundle.py).
+The generated Space bundle is created under [`build/hf-space`](./build/hf-space) by [`scripts/build_hf_space_bundle.py`](./scripts/build_hf_space_bundle.py).
