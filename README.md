@@ -146,11 +146,12 @@ If you change `EMBEDDING_MODEL` after documents have already been indexed, repro
 
 ## Sample Documents
 
-The repo includes 3 synthetic sample documents under [`sample_docs`](/Users/amar/Documents/hirehub_task_amar/sample_docs). They happen to use recruitment-style content, but the API and UI are designed for general document Q&A:
+The repo includes 4 synthetic sample documents under [`sample_docs`](/Users/amar/Documents/hirehub_task_amar/sample_docs). They happen to use recruitment-style content, but the API and UI are designed for general document Q&A:
 
-- `complete_backend_hiring_packet.pdf`
-- `candidate_profiles_packet.pdf`
+- `Amar_Agnihotri_Resume.pdf`
 - `interview_policy_and_scorecard.docx`
+- `sample_one_page_resume.pdf`
+- `sample_one_page_resume.docx`
 
 Suggested questions:
 

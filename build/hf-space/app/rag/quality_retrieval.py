@@ -54,6 +54,7 @@ def retrieve_quality_evidence(
     query: str,
     base_alternate_queries: list[str],
     llm: OpenAICompatibleClient,
+    trace_label_prefix: str | None = None,
 ) -> list[SearchHit]:
     settings = get_settings()
     document_ids = [document.id for document in documents]
@@ -62,6 +63,7 @@ def retrieve_quality_evidence(
         documents=documents,
         existing_queries=[query, *base_alternate_queries],
         llm=llm,
+        trace_label_prefix=trace_label_prefix,
     )
     planned_queries = dedupe_queries(base_alternate_queries + query_plan.queries)
     candidate_hits = retrieve_evidence(
@@ -75,7 +77,12 @@ def retrieve_quality_evidence(
     if not candidate_hits:
         return []
 
-    selection = judge_quality_evidence(question=query, hits=candidate_hits, llm=llm)
+    selection = judge_quality_evidence(
+        question=query,
+        hits=candidate_hits,
+        llm=llm,
+        trace_label=f"{trace_label_prefix}:quality_evidence_judge_initial" if trace_label_prefix else "quality_evidence_judge_initial",
+    )
     if selection and selection.verdict == "weak" and selection.refined_query:
         refined_query = selection.refined_query.strip()
         existing_queries = {query, *planned_queries}
@@ -91,7 +98,19 @@ def retrieve_quality_evidence(
                 limit=settings.quality_candidate_pool_size,
             )
             if candidate_hits:
-                selection = judge_quality_evidence(question=query, hits=candidate_hits, llm=llm) or selection
+                selection = (
+                    judge_quality_evidence(
+                        question=query,
+                        hits=candidate_hits,
+                        llm=llm,
+                        trace_label=(
+                            f"{trace_label_prefix}:quality_evidence_judge_refined"
+                            if trace_label_prefix
+                            else "quality_evidence_judge_refined"
+                        ),
+                    )
+                    or selection
+                )
 
     selected_hits = select_hits_from_judgment(query=query, candidate_hits=candidate_hits, selection=selection)
     return selected_hits or candidate_hits[: settings.max_evidence_chunks]
@@ -103,6 +122,7 @@ def build_quality_query_plan(
     documents: list[Document],
     existing_queries: list[str],
     llm: OpenAICompatibleClient,
+    trace_label_prefix: str | None = None,
 ) -> QualityQueryPlan:
     section_titles, keyphrases, entities, summary_text = merge_document_profiles(documents)
     if not any([section_titles, keyphrases, entities, summary_text]):
@@ -118,7 +138,8 @@ def build_quality_query_plan(
                 keyphrases=keyphrases,
                 entities=entities,
                 existing_queries=existing_queries,
-            )
+            ),
+            trace_label=f"{trace_label_prefix}:quality_query_plan" if trace_label_prefix else "quality_query_plan",
         )
     except LLMUnavailableError:
         return QualityQueryPlan(queries=[])
@@ -156,16 +177,19 @@ def judge_quality_evidence(
     question: str,
     hits: list[SearchHit],
     llm: OpenAICompatibleClient,
+    trace_label: str | None = None,
 ) -> QualitySelection | None:
     if not hits:
         return None
+    candidate_id_map = {f"h{index}": hit.chunk_id for index, hit in enumerate(hits, start=1)}
     try:
         raw_response = llm.complete(
             build_quality_evidence_judge_prompt(
                 question=question,
                 query_mode=infer_query_mode(question),
                 hits=hits,
-            )
+            ),
+            trace_label=trace_label,
         )
     except LLMUnavailableError:
         return None
@@ -180,11 +204,14 @@ def judge_quality_evidence(
     if verdict not in {"sufficient", "weak"}:
         verdict = "sufficient"
 
-    selected_chunk_ids = [
-        value.strip()
-        for value in payload.get("selected_chunk_ids", [])
-        if isinstance(value, str) and value.strip()
-    ]
+    selected_chunk_ids: list[str] = []
+    raw_selected_values = payload.get("selected_candidate_ids", payload.get("selected_chunk_ids", []))
+    if isinstance(raw_selected_values, list):
+        for value in raw_selected_values:
+            if not isinstance(value, str) or not value.strip():
+                continue
+            cleaned = value.strip()
+            selected_chunk_ids.append(candidate_id_map.get(cleaned.lower(), cleaned))
     refined_query = payload.get("refined_query")
     if not isinstance(refined_query, str) or not refined_query.strip():
         refined_query = None

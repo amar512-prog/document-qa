@@ -9,12 +9,16 @@ from app.api.schemas import QuestionResponse, SourceSnippet
 from app.core.config import get_settings
 from app.models.entities import Conversation, Document, DocumentChunk
 from app.rag.grounding import (
-    align_grounded_answer_to_query,
     build_extractive_fallback_answer,
-    should_prefer_fallback_answer,
     verify_grounded_answer,
 )
-from app.rag.prompts import LLM_NO_ANSWER_TOKEN, build_answer_prompt, build_hyde_prompt, build_rewrite_prompt
+from app.rag.prompts import (
+    LLM_NO_ANSWER_TOKEN,
+    build_answer_prompt,
+    build_answer_repair_prompt,
+    build_hyde_prompt,
+    build_rewrite_prompt,
+)
 from app.rag.quality_retrieval import retrieve_quality_evidence
 from app.rag.query_scope import QueryScopeDecision, determine_query_scope
 from app.rag.query_expansion import build_conservative_expansion, merge_document_profiles, should_run_hyde
@@ -82,6 +86,7 @@ def ask_question(
             alternate_queries=alternate_queries,
             llm=llm,
             retrieval_mode=retrieval_mode,
+            trace_label_prefix="qa",
         )
     if scope_decision.chunk_scope != "all_chunks" and not should_answer_question(hits):
         safe_response = build_safe_no_answer_response(conversation.id, rewritten_query, retrieval_mode=retrieval_mode)
@@ -96,12 +101,11 @@ def ask_question(
         return safe_response
 
     try:
-        raw_answer = llm.complete(
-            build_answer_prompt(
-                rewritten_query,
-                hits,
-                full_document_context=scope_decision.chunk_scope == "all_chunks",
-            )
+        raw_answer, grounded_answer, fallback_answer = generate_answer_from_hits(
+            rewritten_query,
+            hits,
+            llm,
+            full_document_context=scope_decision.chunk_scope == "all_chunks",
         )
         logger.warning(f"LLM raw answer: {raw_answer}")
     except LLMUnavailableError as exc:
@@ -109,13 +113,9 @@ def ask_question(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=str(exc),
         ) from exc
-    grounded_answer = verify_grounded_answer(raw_answer, hits)
     logger.warning(f"Grounded answer after verification: {grounded_answer}")
-    # grounded_answer = align_grounded_answer_to_query(rewritten_query, grounded_answer, hits)
-    # logger.warning(f"Grounded answer after alignment: {grounded_answer}")
-    fallback_answer = build_extractive_fallback_answer(rewritten_query, hits)
     logger.warning(f"Fallback answer: {fallback_answer}")
-    if grounded_answer.status == "no_answer":# or should_prefer_fallback_answer(rewritten_query, grounded_answer, fallback_answer, hits):
+    if grounded_answer.status == "no_answer":
         grounded_answer = fallback_answer
         logger.warning(f"Using fallback answer: {grounded_answer}")
     source_snippets = build_sources_from_hits(hits, grounded_answer.cited_chunk_ids)
@@ -152,6 +152,72 @@ def ask_question(
         status="answered",
         retrieval_mode=retrieval_mode,
     )
+
+
+def generate_answer_from_hits(
+    question: str,
+    hits: list[SearchHit],
+    llm: OpenAICompatibleClient,
+    *,
+    full_document_context: bool = False,
+    trace_label_prefix: str | None = None,
+) -> tuple[str, object, object]:
+    raw_answer = complete_with_optional_trace(
+        llm,
+        build_answer_prompt(
+            question,
+            hits,
+            full_document_context=full_document_context,
+        ),
+        trace_label=compose_trace_label(trace_label_prefix, "answer_primary"),
+    ).strip()
+    grounded_answer = verify_grounded_answer(raw_answer, hits)
+    if grounded_answer.status == "no_answer" and should_attempt_answer_repair(raw_answer):
+        repaired_answer = complete_with_optional_trace(
+            llm,
+            build_answer_repair_prompt(
+                question,
+                hits,
+                raw_answer,
+                full_document_context=full_document_context,
+            ),
+            trace_label=compose_trace_label(trace_label_prefix, "answer_repair"),
+        ).strip()
+        repaired_grounded_answer = verify_grounded_answer(repaired_answer, hits)
+        if repaired_grounded_answer.status == "answered":
+            raw_answer = repaired_answer
+            grounded_answer = repaired_grounded_answer
+
+    fallback_answer = build_extractive_fallback_answer(question, hits)
+    return raw_answer, grounded_answer, fallback_answer
+
+
+def should_attempt_answer_repair(raw_answer: str) -> bool:
+    cleaned = raw_answer.strip()
+    if not cleaned:
+        return False
+    if cleaned.upper().startswith(LLM_NO_ANSWER_TOKEN):
+        return False
+    return True
+
+
+def complete_with_optional_trace(
+    llm: OpenAICompatibleClient,
+    prompt: str,
+    *,
+    trace_label: str,
+) -> str:
+    try:
+        return llm.complete(prompt, trace_label=trace_label)
+    except TypeError:
+        return llm.complete(prompt)
+
+
+def compose_trace_label(prefix: str | None, phase: str) -> str:
+    cleaned_prefix = (prefix or "").strip()
+    if not cleaned_prefix:
+        return phase
+    return f"{cleaned_prefix}:{phase}"
 
 
 def resolve_documents_and_conversation(
@@ -305,6 +371,7 @@ def retrieve_question_evidence(
     alternate_queries: list[str],
     llm: OpenAICompatibleClient,
     retrieval_mode: str,
+    trace_label_prefix: str | None = None,
 ):
     if retrieval_mode == "quality":
         quality_hits = retrieve_quality_evidence(
@@ -313,6 +380,7 @@ def retrieve_question_evidence(
             query=query,
             base_alternate_queries=alternate_queries,
             llm=llm,
+            trace_label_prefix=trace_label_prefix,
         )
         if quality_hits:
             return quality_hits

@@ -44,6 +44,14 @@ class OpenAICompatibleClient:
                 messages=messages,
             )
         except OpenAIError as exc:
+            elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+            self._log_failure_trace(
+                trace_label=trace_label,
+                prompt=prompt,
+                error_text=str(exc),
+                elapsed_ms=elapsed_ms,
+                used_fallback=False,
+            )
             if self.fallback_client is not None:
                 logger.warning(
                     "Hosted LLM request failed for model %s; falling back to local model %s: %s",
@@ -59,6 +67,14 @@ class OpenAICompatibleClient:
                         messages=messages,
                     )
                 except OpenAIError as fallback_exc:
+                    elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
+                    self._log_failure_trace(
+                        trace_label=trace_label,
+                        prompt=prompt,
+                        error_text=str(fallback_exc),
+                        elapsed_ms=elapsed_ms,
+                        used_fallback=True,
+                    )
                     raise LLMUnavailableError(self.settings.hosted_then_local_llm_unavailable_message) from fallback_exc
             else:
                 raise LLMUnavailableError(self.settings.llm_unavailable_message) from exc
@@ -112,6 +128,30 @@ class OpenAICompatibleClient:
             len(response_text),
             truncate_for_trace(prompt, self.settings.llm_trace_max_chars),
             truncate_for_trace(response_text, self.settings.llm_trace_max_chars),
+        )
+
+    def _log_failure_trace(
+        self,
+        *,
+        trace_label: str | None,
+        prompt: str,
+        error_text: str,
+        elapsed_ms: float,
+        used_fallback: bool,
+    ) -> None:
+        if not self.settings.llm_trace_enabled:
+            return
+        logger.warning(
+            "[llm-trace-failure] label=%s model=%s endpoint=%s fallback=%s timeout_s=%s elapsed_ms=%s prompt_chars=%s error=%s\nPROMPT_BEGIN\n%s\nPROMPT_END",
+            trace_label or "unspecified",
+            self.settings.local_llm_model if used_fallback else self.settings.effective_openai_model,
+            self.settings.local_llm_base_url if used_fallback else (self.settings.effective_openai_base_url or "openai-default"),
+            used_fallback,
+            self.settings.openai_timeout_seconds,
+            elapsed_ms,
+            len(prompt),
+            error_text,
+            truncate_for_trace(prompt, self.settings.llm_trace_max_chars),
         )
 
 

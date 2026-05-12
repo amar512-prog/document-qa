@@ -17,10 +17,18 @@ FULL_CONTEXT_TERMS = (
     "compare",
     "comparison",
     "differences",
+    "based on the full",
+    "based on the entire",
+    "based on the full document",
+    "broad evaluation",
+    "full document",
     "give an overview",
     "highlights",
+    "key themes",
     "main points",
     "overall",
+    "overall assessment",
+    "overall evaluation",
     "summarize",
     "summary",
 )
@@ -48,6 +56,7 @@ def determine_query_scope(
     documents: list[Document],
     llm: OpenAICompatibleClient,
     conversation_history: list[tuple[str, str]] | None = None,
+    trace_label: str | None = None,
 ) -> QueryScopeDecision:
     heuristic = heuristic_query_scope(question=question, documents=documents)
     if not documents:
@@ -60,7 +69,8 @@ def determine_query_scope(
                 question=question,
                 document_roster=roster,
                 conversation_history=conversation_history,
-            )
+            ),
+            trace_label=trace_label,
         )
     except LLMUnavailableError:
         return heuristic

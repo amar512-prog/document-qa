@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None
     openai_api_key: str | None = None
     openai_model: str | None = None
-    openai_timeout_seconds: int = 180
+    openai_timeout_seconds: int = 90
     local_llm_base_url: str = "http://host.docker.internal:8000/v1"
     local_llm_api_key: str = "local-dev"
     local_llm_model: str = "Qwen/Qwen3-0.6B"

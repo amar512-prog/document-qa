@@ -11,6 +11,8 @@ LINE_WITH_CITATIONS_RE = re.compile(r"^(?P<text>.+?)\s*\[\[(?P<ids>[^\]]+)\]\]\s
 THINK_BLOCK_RE = re.compile(r"<think>(.*?)</think>", re.IGNORECASE | re.DOTALL)
 WORD_RE = re.compile(r"[A-Za-z0-9]{4,}")
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
+INLINE_BRACKET_CITATION_RE = re.compile(r"\[\[\s*C\d+(?:\s*,\s*C\d+)*\s*\]\]", re.IGNORECASE)
+INLINE_PAREN_ALIAS_RE = re.compile(r"\(\s*C\d+(?:\s*,\s*C\d+)*\s*\)", re.IGNORECASE)
 LIST_SEGMENT_RE = re.compile(
     r"(?:^|[•\n])\s*(?P<label>[A-Za-z][A-Za-z0-9 &+/.-]{2,40}):\s*(?P<value>.*?)(?=(?:\s*[•\n]\s*[A-Za-z][A-Za-z0-9 &+/.-]{2,40}:)|$)",
     re.DOTALL,
@@ -170,30 +172,75 @@ def parse_grounded_answer_candidate(text: str, evidence: list[SearchHit]) -> Gro
         return GroundedAnswer(answer=settings.answer_no_match_text, cited_chunk_ids=[], status="no_answer")
 
     evidence_map = {hit.chunk_id: hit for hit in evidence}
+    citation_alias_map = build_citation_alias_map(evidence)
     valid_sentences: list[GroundedSentence] = []
 
     for raw_line in [line.strip() for line in text.splitlines() if line.strip()]:
         match = LINE_WITH_CITATIONS_RE.match(raw_line)
         if not match:
             continue
-        sentence_text = match.group("text").strip()
-        chunk_ids = [chunk_id.strip() for chunk_id in match.group("ids").split(",") if chunk_id.strip()]
+        sentence_text = strip_inline_citation_markers(match.group("text").strip())
+        chunk_ids = [
+            resolve_citation_id(chunk_id.strip(), evidence_map, citation_alias_map)
+            for chunk_id in match.group("ids").split(",")
+            if chunk_id.strip()
+        ]
         if not sentence_text or not chunk_ids:
             continue
-        if any(chunk_id not in evidence_map for chunk_id in chunk_ids):
+        if any(chunk_id is None or chunk_id not in evidence_map for chunk_id in chunk_ids):
             continue
-        if not sentence_is_supported(sentence_text, [evidence_map[chunk_id].raw_text for chunk_id in chunk_ids]):
+        resolved_chunk_ids = [chunk_id for chunk_id in chunk_ids if chunk_id is not None]
+        if not sentence_is_supported(sentence_text, [evidence_map[chunk_id].raw_text for chunk_id in resolved_chunk_ids]):
             continue
-        valid_sentences.append(GroundedSentence(text=sentence_text, chunk_ids=chunk_ids))
+        valid_sentences.append(GroundedSentence(text=sentence_text, chunk_ids=resolved_chunk_ids))
 
     if not valid_sentences:
         return GroundedAnswer(answer=settings.answer_no_match_text, cited_chunk_ids=[], status="no_answer")
 
+    unique_sentences = dedupe_grounded_sentences(valid_sentences)
+
     cited_chunk_ids = unique_preserving_order(
-        chunk_id for sentence in valid_sentences for chunk_id in sentence.chunk_ids
+        chunk_id for sentence in unique_sentences for chunk_id in sentence.chunk_ids
     )
-    answer_text = " ".join(sentence.text for sentence in valid_sentences)
+    answer_text = " ".join(sentence.text for sentence in unique_sentences)
     return GroundedAnswer(answer=answer_text, cited_chunk_ids=cited_chunk_ids, status="answered")
+
+
+def build_citation_alias_map(evidence: list[SearchHit]) -> dict[str, str]:
+    alias_map: dict[str, str] = {}
+    for index, hit in enumerate(evidence, start=1):
+        alias_map[f"c{index}"] = hit.chunk_id
+    return alias_map
+
+
+def resolve_citation_id(
+    raw_id: str,
+    evidence_map: dict[str, SearchHit],
+    alias_map: dict[str, str],
+) -> str | None:
+    if raw_id in evidence_map:
+        return raw_id
+    return alias_map.get(raw_id.lower())
+
+
+def strip_inline_citation_markers(text: str) -> str:
+    cleaned = INLINE_BRACKET_CITATION_RE.sub("", text)
+    cleaned = INLINE_PAREN_ALIAS_RE.sub("", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    cleaned = re.sub(r"\s+([,.;:!?])", r"\1", cleaned)
+    return cleaned
+
+
+def dedupe_grounded_sentences(sentences: list[GroundedSentence]) -> list[GroundedSentence]:
+    seen: set[tuple[str, tuple[str, ...]]] = set()
+    unique: list[GroundedSentence] = []
+    for sentence in sentences:
+        key = (sentence.text, tuple(sentence.chunk_ids))
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(sentence)
+    return unique
 
 
 def build_extractive_fallback_answer(question: str, evidence: list[SearchHit]) -> GroundedAnswer:
