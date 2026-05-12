@@ -24,7 +24,7 @@ A FastAPI-based document question-answering system. Users can upload PDFs or DOC
 - UI: Static HTML/CSS/JavaScript demo
 
 ## Architecture
-
+![alt text](docs/architecture.png)
 The full architecture, ingestion flow, retrieval modes, deployment topology, configuration behavior, and troubleshooting notes live in [docs/architecture.md](./docs/architecture.md).
 
 Use that document as the deeper source of truth for:
